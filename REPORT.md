@@ -15,7 +15,9 @@ real, *currently open* way to take money from this deployment is a different,
 already-exploited bug that the brief does not mention: the **publicly-callable
 `updateUserDiscount()` debt-forgiveness primitive**, which is still present and
 enabled in the live bytecode five months after it was used to steal ~$7,882 on
-2026-03-11. That is the one finding below.
+2026-03-11. It is the one finding below — though, per a mainnet-fork PoC (§2.6), it
+can extract **~$0 at this exact block** because every market still holding reserves is
+blocked by an unrelated gate; it re-arms as reserves accrue.
 
 ---
 
@@ -45,13 +47,17 @@ cheap):**
 
 | # | Severity | Confidence | Title |
 |---|----------|------------|-------|
-| **F1** | **High** (mechanism) / magnitude currently ~$1–3k | **High** — reproduced on live state + matches a confirmed on-chain exploit | Unprivileged debt forgiveness via public `updateUserDiscount()` drains market `totalReserves`/cash |
+| **F1** | **High** (mechanism); magnitude **~$0 at this block**, re-arms | **High** — reproduced on a mainnet fork + matches a confirmed on-chain exploit | Unprivileged debt forgiveness via public `updateUserDiscount()` drains market `totalReserves` |
 
 Severity is High because it is an **unauthorised theft path open to any address**,
-already used in the wild, and still unpatched. Its **absolute magnitude right now
-is small** (~$1–3k, because most markets' `totalReserves` have already been drained
-to 0 — see §3.4) but it **re-arms continuously**: reserve factor is 40%, so every
-market rebuilds drainable reserves out of ordinary interest, in perpetuity.
+already used in the wild, and still unpatched. But a **fork PoC (§2.6,
+`artifacts/fork-poc-results.md`) shows its realizable value is ~$0 at the audited
+block**: every funded market is blocked by a *different* gate (borrow paused /
+market frozen / not discount-listed / zero reserves). It **re-arms** as reserves
+rebuild from a 40% reserve factor — with reserves present the same PoC nets **~$2,775
+on $5,000 of reserves** after gas and flash-fee, and the real attacker took $7,882 in
+March. So: a live, unpatched, already-exploited theft primitive that is momentarily
+starved of anything to steal, not a fixed one.
 
 **The flagged oracle-manipulation surface is *not* a finding today** — it is closed
 by collateral-factor 0 (§4, C1). It is the single most important *context* item
@@ -167,25 +173,40 @@ A larger attempt minutes earlier
   **20.0% below** the borrow, for Y ∈ {500, 2000, 5000} FRAX — i.e. `discount(50%) ×
   RF(40%)`, exactly as the code dictates.
 
-### 2.6 Size, and why it is currently bounded
+### 2.6 Size, and why it nets ~$0 *today* (fork-verified)
 `changeUserBorrowDiscount` returns `totalReserves() - newDiscount`; under Solidity
-0.8 this **reverts (panic 0x11) when `newDiscount > totalReserves`**. So cumulative
-extraction per market ≤ its `totalReserves`, and realised cash ≤ its `getCash()`.
-Live reserves are mostly depleted (§3.4):
+0.8 this **reverts (panic 0x11) when `newDiscount > totalReserves`**, so cumulative
+extraction per market ≤ its `totalReserves`. A **BSC mainnet-fork PoC**
+(`scripts/fork/`, results in `artifacts/fork-poc-results.md`) shows a market is
+actually drainable only if **all four** hold: `accrueInterest` works · borrow not
+paused · listed in PlanetDiscount · reserves > 0. At the audited block **no market
+satisfies all four**:
 
-| market | listed in discount | totalReserves | cash | immediately drainable ≈ min(res,cash) |
-|--------|-------------------|--------------:|-----:|--------------------------------------:|
-| gFRAX | yes | ~$2,235 | ~$847 | **~$847** |
-| gBUSD | yes | ~$82 | ~$1,555 | **~$82** |
-| gBNBx | yes | ~$11 | ~$10,181 | ~$11 |
-| gDAI/gETH | yes | ~$1 | — | ~$1 |
-| gUSDT,gUSDC,gBTCB,gCAKE,gAVAX,gADA,gXRP | yes | **0** | up to $13k | **0 (reverts)** |
-| gBNB | **no** (no-op) | ~$3,354 | ~$41,283 | 0 via this bug |
+| blocked by | markets (reserves) |
+|---|---|
+| borrow paused | gBUSD ($82) |
+| market **frozen** — `accrueInterest`→`validate`→dead feed reverts | gFRAX ($2,235), gBNBx ($11) |
+| not discount-listed (no-op) | gBNB ($3,354; $41k cash), gGAMMA, gAQUA |
+| reserves ≈ 0 → underflow revert | gUSDT, gUSDC, gDAI, gETH, gBTCB, gCAKE, gAVAX, gADA, gXRP |
 
-**Immediately extractable today ≈ $0.9–3k.** But reserves regrow from a 40% reserve
-factor on all borrowing, so the drainable amount climbs continuously — this is a
-permanent leak of protocol revenue, not a one-off. Severity is sized to the broken
-invariant (all present and future reserves), reported magnitude to today's balances.
+**=> F1 extracts ≈ $0 right now.** It **re-arms** as the working, borrowable, listed
+markets accrue reserves (40% reserve factor on interest; gADA carries the largest
+live borrow book, ~$54k). With reserves present the fork PoC nets, after ~$44 gas
+(@1 gwei) and a $2–60 flash fee on a ~$20k loan:
+
+| modeled reserves | gross | **net (V3 / V2 flash)** |
+|---|---|---|
+| $5,000 | $2,821 | **$2,775 / $2,717** |
+| $2,000 | $1,800 | **$1,754 / $1,696** |
+| $500 | $450 | **$404 / $346** |
+
+The flash loan is small (extraction is reserve-capped, so ~$20k collateral suffices —
+not a $100k loan) and its fee is negligible; gas dominates but stays tiny versus
+gross whenever reserves exist. The Mar-2026 *failed* tx OOG'd only because it
+over-iterated in one transaction (38.75M gas); paced across txs there is no ceiling.
+Severity is High because the invariant break is an unprivileged, already-exploited
+theft of protocol reserves; magnitude is reported honestly as ~$0 at this block,
+climbing with accrued reserves, $7,882 realized historically.
 
 ### 2.7 Minimal fix
 Any one of these breaks it; do at least the first two.
@@ -306,13 +327,18 @@ manipulation mechanics.
   bug; the OOG was inside `changeUserBorrowDiscount`. The secondary write-up's
   "counterfactual uses live reserves" root-cause does not match the deployed
   library, which is the standard Uniswap counterfactual.)*
-* **C2 — gFRAX & gBNBx Chainlink feeds are dead.** Reporters `0x13a9c98b…` and
-  `0xc4429b53…` revert on `latestRoundData()/latestAnswer()/decimals()` (underlying
-  aggregator unset). Their prices are frozen ($0.99 / $727) and can never update.
-  gBNBx is a 0.80-CF collateral with ~$10k cash; today the freeze *under*-values it
-  (~$727 vs ~$759 real) which is the safe direction, but an adverse BNB move makes
-  the frozen price an over-valuation. Not attacker-triggerable ⇒ context, but a real
-  latent risk worth fixing (repoint or failover).
+* **C2 — gFRAX & gBNBx are FROZEN by dead Chainlink feeds (funds stuck).**
+  Reporters `0x13a9c98b…` and `0xc4429b53…` revert on every read (underlying
+  aggregator unset). Because `accrueInterest()` calls
+  `gammatroller.getOracle().validate(this)` and `require`s success (§ fork results),
+  **every mint/borrow/repay/redeem on gFRAX and gBNBx reverts** — the markets are
+  frozen, so suppliers cannot withdraw and borrowers cannot repay (~$0.85k + ~$10.2k
+  cash plus supplier principal stuck; gBNBx also has ~$2.2k live borrows that can
+  never be repaid). This is a **liveness failure, not attacker theft** (nobody
+  profits), so it is not a finding under this scope — but it is the most serious
+  *non-theft* issue here and is admin-recoverable only by repointing the feed (plain
+  failover won't help: CHAINLINK configs have no Uniswap anchor). It also removes
+  gFRAX's $2,235 reserves from F1's reach (§2.6).
 * **C3 — REPORTER prices are stale between `validate` calls** (e.g. stored BNB
   $604 vs live Chainlink $661). Bounded by the ±15% anchor on update; undervalues
   collateral in the safe direction. Not exploitable.
