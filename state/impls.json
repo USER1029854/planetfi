@@ -1,0 +1,82 @@
+{
+ "0xe983cf03314830d9b4d5e87594bb50215438e19a": {
+  "sym": "gBUSD",
+  "impl": "0x2f64203ed5606466783b61e8691784f07c25f0ed",
+  "disc": "0x9de8ca4129d5dd4f540e64c25ac61e55ea429589"
+ },
+ "0xb56aea60744ed5aea8f1639dd1f574b102618d46": {
+  "sym": "gUSDC",
+  "impl": "0x2f64203ed5606466783b61e8691784f07c25f0ed",
+  "disc": "0x9de8ca4129d5dd4f540e64c25ac61e55ea429589"
+ },
+ "0x045e2df638ebec29130dd3be61161cba5f00a9c8": {
+  "sym": "gUSDT",
+  "impl": "0x2f64203ed5606466783b61e8691784f07c25f0ed",
+  "disc": "0x9de8ca4129d5dd4f540e64c25ac61e55ea429589"
+ },
+ "0xc73009ceecf7a11da93d1472211486bb883beb40": {
+  "sym": "gFRAX",
+  "impl": "0x2f64203ed5606466783b61e8691784f07c25f0ed",
+  "disc": "0x9de8ca4129d5dd4f540e64c25ac61e55ea429589"
+ },
+ "0x9c53267a58a54df78dad8db48a118222998c71b4": {
+  "sym": "gDAI",
+  "impl": "0x2f64203ed5606466783b61e8691784f07c25f0ed",
+  "disc": "0x9de8ca4129d5dd4f540e64c25ac61e55ea429589"
+ },
+ "0x190354707ad8221be30bf5f097fa51c9b1ebdb29": {
+  "sym": "gBNB",
+  "impl": "0x",
+  "disc": "0x9de8ca4129d5dd4f540e64c25ac61e55ea429589"
+ },
+ "0x666fa13501ce90c6f8c078313bd72f1f95197c5d": {
+  "sym": "gETH",
+  "impl": "0x2f64203ed5606466783b61e8691784f07c25f0ed",
+  "disc": "0x9de8ca4129d5dd4f540e64c25ac61e55ea429589"
+ },
+ "0x2c120ca3e7ccdff2d3680953a4c984519acb8050": {
+  "sym": "gBTCB",
+  "impl": "0x2f64203ed5606466783b61e8691784f07c25f0ed",
+  "disc": "0x9de8ca4129d5dd4f540e64c25ac61e55ea429589"
+ },
+ "0xc019728cccdc45cda6a051802878c00e563c1e78": {
+  "sym": "gAVAX",
+  "impl": "0x2f64203ed5606466783b61e8691784f07c25f0ed",
+  "disc": "0x9de8ca4129d5dd4f540e64c25ac61e55ea429589"
+ },
+ "0x5d6c2a76fe1a117a2b0eb436a49923a01e497d79": {
+  "sym": "gCAKE",
+  "impl": "0x2f64203ed5606466783b61e8691784f07c25f0ed",
+  "disc": "0x9de8ca4129d5dd4f540e64c25ac61e55ea429589"
+ },
+ "0x407e49480643e338ae36612b220f0607e90429dc": {
+  "sym": "gADA",
+  "impl": "0x2f64203ed5606466783b61e8691784f07c25f0ed",
+  "disc": "0x9de8ca4129d5dd4f540e64c25ac61e55ea429589"
+ },
+ "0xcd221e1504442671671d3330cb8e916a5edc3fc7": {
+  "sym": "gGAMMA",
+  "impl": "0x62535b498e8f3655249041ce7d35b58bf0138d0e",
+  "disc": "ERR: reverted: 0x', 'data': '0x'}}"
+ },
+ "0x2f5d7a9d8d32c16e41af811744db9f15d853e0a5": {
+  "sym": "gAQUA",
+  "impl": "0x708205c30b978604eb59c4a6994a12791909ee8f",
+  "disc": "0x9de8ca4129d5dd4f540e64c25ac61e55ea429589"
+ },
+ "0x0be66da1d2e4482e95d7e4c5051eb662711aa667": {
+  "sym": "gXRP",
+  "impl": "0x2f64203ed5606466783b61e8691784f07c25f0ed",
+  "disc": "0x9de8ca4129d5dd4f540e64c25ac61e55ea429589"
+ },
+ "0xe39fa6154cce2f859bc6976cd19a0d49f4962428": {
+  "sym": "gBNBx",
+  "impl": "0x2f64203ed5606466783b61e8691784f07c25f0ed",
+  "disc": "0x9de8ca4129d5dd4f540e64c25ac61e55ea429589"
+ },
+ "0x0c6dd143f4b86567d6c21e8ccfd0300f00896442": {
+  "sym": "gGAMMA",
+  "impl": "0xfdcebce3fcccda7b5e04e414a18b862624a65a22",
+  "disc": "ERR: reverted: 0x', 'data': '0x'}}"
+ }
+}
